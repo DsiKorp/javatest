@@ -9,5 +9,9 @@ package com.dsikorp.epam.javatest.q02.restvssoap.dto;
  * @param quantity unidades pedidas
  * @param customerId identificador del cliente
  */
-public record QuoteRequest(String sku, int quantity, String customerId) {
+public record QuoteRequest(
+        String sku,
+        int quantity,
+        String customerId
+) {
 }

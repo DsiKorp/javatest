@@ -20,5 +20,10 @@ import com.dsikorp.epam.javatest.q01.arraylistvslinkedlist.collections.ListType;
  * @param size número de elementos
  * @param values contenido actual de la lista
  */
-public record ListResponse(String id, ListType type, int size, List<Object> values) {
+public record ListResponse(
+        String id,
+        ListType type,
+        int size,
+        List<Object> values
+) {
 }
