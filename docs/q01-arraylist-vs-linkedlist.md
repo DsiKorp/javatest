@@ -4,7 +4,7 @@ Prueba técnica: implementar `ArrayList` y `LinkedList` **desde cero**, sin apoy
 colecciones de `java.util`, y exponer una API HTTP para poder ejercitar (y verificar) el
 resultado sin necesidad de leer el código.
 
-- **Java 25** · **Spring Boot 4.1.2** · **Maven**
+- **Java 25** · **Spring Boot 4.2.0** · **Maven**
 - `MyArrayList` y `MyLinkedList` implementan el contrato completo de `java.util.List`
 - 52 comprobaciones de autoverificación ejecutables por HTTP: `POST /api/q1/verify`
 

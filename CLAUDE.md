@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Banco de pruebas para un examen de entrevistas Java senior (EPAM). Cada pregunta del listado se
 resuelve como **un módulo autónomo**: su propia implementación, sus propios tests, su propio
 contrato, su propio endpoint HTTP de autoverificación y su propia documentación. Java 25 ·
-Spring Boot 4.1.2 · Maven · 103 tests.
+Spring Boot 4.2.0 · Maven · 121 tests.
 
 Módulos implementados hoy:
 
@@ -15,10 +15,12 @@ Módulos implementados hoy:
 |---|---|---|---|---|
 | 01 | ArrayList vs LinkedList | `q01.arraylistvslinkedlist` | `POST /api/q1/verify` (52 checks) | `docs/q01-arraylist-vs-linkedlist.md` |
 | 02 | REST frente a SOAP (WSDL + OpenAPI) | `q02.restvssoap` | `POST /api/q2/verify` (10 checks) | `docs/q02-rest-vs-soap.md` |
+| 05 | Cómo ordenar un HashSet de enteros | `q05.sortinghashset` | `POST /api/q5/verify` (18 checks) | `docs/q05-sorting-a-hashset.md` |
 
 ## Comandos
 
-El build **debe** ir offline (`-o`): el entorno no tiene red y las dependencias ya están en `~/.m2`.
+El build **debe** ir offline (`-o`): las dependencias (Spring Boot 4.2.0 incluida) ya están en
+`~/.m2`. Si alguna vez faltara alguna, hay red y basta con quitar el `-o` para descargarla.
 
 ```bash
 ./mvnw -o clean verify              # compila + suite completa
@@ -36,6 +38,7 @@ Comprobación rápida de los endpoints de autoverificación:
 ```bash
 curl -s -X POST http://localhost:8080/api/q1/verify | jq '{total, passed, failed, durationMs}'
 curl -s -X POST http://localhost:8080/api/q2/verify | jq '{total, passed, failed, durationMs}'
+curl -s -X POST http://localhost:8080/api/q5/verify | jq '{total, passed, failed, durationMs}'
 ```
 
 ## Arquitectura
@@ -94,6 +97,8 @@ La superficie HTTP completa (todo cuelga de `/api`):
 | `POST /api/q2/soap/quote-service` | la misma operación por SOAP (la `soap:address` del WSDL) |
 | `GET /api/q2/soap/quote-service.wsdl` | el WSDL |
 | `GET /api/q2/openapi.yaml` \| `.json` | el contrato OpenAPI |
+| `POST /api/q5/verify` | informe de las 18 comprobaciones de q05 |
+| `POST /api/q5/sort` | el caso de negocio de q05: el mismo conjunto en los seis órdenes posibles |
 
 En los tests con **MockMvc** las rutas van **sin** `/api` (MockMvc manda la petición directamente
 al dispatcher). Sólo `ContextPathIntegrationTest` levanta un Tomcat real y comprueba la URL pública.
@@ -181,6 +186,27 @@ cada uno y se comparan.
   SOAP Fault «quantity must be greater than 0, was 0» — un fallo silencioso que parece de
   negocio. El `soap:address` del WSDL (`/api/q2/soap/quote-service`) es también la ruta a la que
   hay que POSTear: el servlet está mapeado a `/q2/soap/*` pero la operación vive en ese path.
+
+### q05 — Cómo ordenar un HashSet de enteros
+
+La pregunta 5 del listado **no pide reimplementar ninguna colección**: usa `HashSet`, `TreeSet`,
+`LinkedHashSet` y `List` del JDK tal cual. Lo propio del módulo es `collections/HashBuckets`: un
+**modelo** de la tabla de cubos de `HashMap` (hash disperso `h ^ (h >>> 16)`, índice `spread & (cap-1)`,
+reparto y resize) que **no implementa `Set` ni `Map`** y sirve para explicar y *predecir* el orden
+real de iteración del JDK. El check clave es *"el modelo de cubos predice el orden real de
+iteración del HashSet"*.
+
+**Gotchas (ya resueltos aquí, no reintroducirlos):**
+
+- `List.of(...)` **lanza `NullPointerException`** si se le busca un `null` (`contains(null)` sobre
+  una lista inmutable revienta). Para detectar un `null` hay que iterar, no llamar a `contains`.
+- El `HashSet` del servicio se construye **elemento a elemento**, no con `new HashSet<>(values)`:
+  el constructor de copia dimensiona la tabla de golpe con una fórmula que ya cambió en el JDK 19
+  (`ceil(n/0.75)`), y el camino incremental mantiene la tabla del modelo y la del JDK sincronizadas
+  paso a paso. El resultado final coincide en los dos caminos.
+- Los checks 6, 7 y 8 dependen de detalles de implementación del JDK (capacidad inicial de 16,
+  factor de carga 0,75 y el reparto de cubos al crecer la tabla). Se verificó con JDK 25; si el
+  JDK cambiara, falla justo el check que predice el orden.
 
 ### Configuración local
 

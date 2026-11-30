@@ -234,15 +234,15 @@ footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0 3r
   <p class="lede">
     Cada pregunta del listado de EPAM se resuelve aquí como un módulo autónomo: su propia
     implementación, sus propios tests, su propio contrato y su propio endpoint de
-    autoverificación. Esta página es el mapa para entenderlos dos módulos que ya están
+    autoverificación. Esta página es el mapa para entender los módulos que ya están
     montados y para saber qué va antes de qué.
   </p>
   <div class="hero-meta">
     <span class="chip">Java 25</span>
-    <span class="chip">Spring Boot 4.1.2</span>
+    <span class="chip">Spring Boot 4.2.0</span>
     <span class="chip">Maven</span>
-    <span class="chip ok">103 tests en verde</span>
-    <span class="chip ok">52 + 10 comprobaciones</span>
+    <span class="chip ok">121 tests en verde</span>
+    <span class="chip ok">52 + 10 + 18 comprobaciones</span>
     <span class="chip ok">0 avisos de javadoc</span>
   </div>
 </header>
@@ -268,8 +268,16 @@ footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0 3r
         <li><a href="#q02-golpes">Spring WS 5</a></li>
       </ol>
     </li>
-    <li><a href="#verificar"><span class="toc-num">04</span>Cómo se verifica</a></li>
-    <li><a href="#patron"><span class="toc-num">05</span>El patrón que sigue cada pregunta</a></li>
+    <li><a href="#q05"><span class="toc-num">04</span>Punto 5 · Ordenar un HashSet</a>
+      <ol class="toc-sub">
+        <li><a href="#q05-idea">La idea</a></li>
+        <li><a href="#q05-soluciones">Las soluciones</a></li>
+        <li><a href="#q05-cubos">Por qué el orden es el que es</a></li>
+        <li><a href="#q05-golpes">Dos trampas del JDK</a></li>
+      </ol>
+    </li>
+    <li><a href="#verificar"><span class="toc-num">05</span>Cómo se verifica</a></li>
+    <li><a href="#patron"><span class="toc-num">06</span>El patrón que sigue cada pregunta</a></li>
   </ol>
 </nav>
 
@@ -310,6 +318,16 @@ footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0 3r
     </div>
     <div class="tree-stem"></div>
     <div class="tree-row">
+      <div class="tree-box parent">q05 / sortinghashset<small>punto 5 · Cómo ordenar un HashSet de enteros</small></div>
+    </div>
+    <div class="tree-stem"></div>
+    <div class="tree-kids">
+      <div class="tree-box leaf">collections/<small>HashBuckets, el modelo de los cubos</small></div>
+      <div class="tree-box leaf">verification/<small>18 comprobaciones del contrato</small></div>
+      <div class="tree-box leaf">web/<small>/api/q5/sort · /api/q5/verify</small></div>
+    </div>
+    <div class="tree-stem"></div>
+    <div class="tree-row">
       <div class="tree-box parent">common/<small>lo que comparten las dos preguntas</small></div>
     </div>
     <div class="tree-stem"></div>
@@ -345,6 +363,20 @@ footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0 3r
           <td><code>q03.&lt;tema&gt;</code></td>
           <td><code>POST /api/q3/verify</code></td>
           <td>—</td>
+        </tr>
+        <tr>
+          <td class="num">04</td>
+          <td><em>pendiente</em></td>
+          <td><code>q04.&lt;tema&gt;</code></td>
+          <td><code>POST /api/q4/verify</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="num">05</td>
+          <td>Cómo ordenar un HashSet de enteros</td>
+          <td><code>q05.sortinghashset</code></td>
+          <td><code>POST /api/q5/verify</code></td>
+          <td><code>docs/q05-sorting-a-hashset.md</code></td>
         </tr>
       </tbody>
     </table>
@@ -700,9 +732,169 @@ ServletRegistrationBean&lt;MessageDispatcherServlet&gt; messageDispatcherServlet
   </ol>
 </section>
 
+<section id="q05">
+  <div class="sec-head">
+    <span class="sec-num">04 — Punto 5</span>
+    <h2>Ordenar un HashSet: la respuesta es «no»</h2>
+  </div>
+
+  <p>
+    La pregunta 5 es la que más confunde de todo el listado, porque la respuesta corta no es
+    «cómo se hace» sino <strong>«no se puede»</strong>. Y lo que hay que explicar después es
+    <em>por qué</em>: por qué un <code class="inline">Set</code> no tiene orden y por qué se
+    llama <em>HASH</em> set.
+  </p>
+
+  <h3 id="q05-idea">La idea: la prueba es literal</h3>
+
+  <p>
+    Un <code class="inline">Set</code> no ofrece ningún método para ordenar. No es que al
+    <code class="inline">HashSet</code> le falte uno: es que la interfaz entera no lo tiene.
+    La prueba está en la suite:
+  </p>
+
+  <pre><code>Arrays.stream(Set.class.getMethods()).anyMatch(m -> m.getName().equals(<span class="s">"sort"</span>));
+<span class="c">// → false</span>
+Arrays.stream(List.class.getMethods()).anyMatch(m -> m.getName().equals(<span class="s">"sort"</span>));
+<span class="c">// → true</span></code></pre>
+
+  <p>
+    <code class="inline">Collection</code> tampoco lo tiene: ordenar es una capacidad de
+    <code class="inline">List</code>, no de la jerarquía entera. Por eso la respuesta a «¿cómo
+    ordeno un <code class="inline">HashSet</code>?» es siempre «cambiando de estructura», y la
+    pregunta del enunciado es si sabes decir <em>cuál</em>.
+  </p>
+
+  <h3 id="q05-soluciones">Las soluciones</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Solución</th><th>Cómo</th><th>Cuándo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>TreeSet</code></td>
+          <td><code>new TreeSet&lt;&gt;(hashSet)</code></td>
+          <td>Cuando el conjunto <strong>debe</strong> estar ordenado de forma permanente</td>
+        </tr>
+        <tr>
+          <td><code>List</code> + <code>sort</code></td>
+          <td><code>new ArrayList&lt;&gt;(hashSet).sort(…)</code></td>
+          <td>Cuando sólo hay que ordenar <strong>una vez</strong></td>
+        </tr>
+        <tr>
+          <td><code>stream().sorted()</code></td>
+          <td><code>hashSet.stream().sorted().toList()</code></td>
+          <td>Cuando el caso ya es una tubería de <code class="inline">Stream</code></td>
+        </tr>
+        <tr>
+          <td><code>toArray()</code> + <code>Arrays.sort</code></td>
+          <td><code>Arrays.sort(hashSet.toArray(new Integer[0]))</code></td>
+          <td>Cuando el destino es un array</td>
+        </tr>
+        <tr>
+          <td><code>LinkedHashSet</code></td>
+          <td><code>new LinkedHashSet&lt;&gt;(hashSet)</code></td>
+          <td><strong>No ordena</strong>: conserva el orden de inserción</td>
+        </tr>
+        <tr>
+          <td><code>Comparator.reverseOrder()</code></td>
+          <td><code>new TreeSet&lt;&gt;(Comparator.reverseOrder())</code></td>
+          <td>Para el orden inverso</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    El <code class="inline">POST /api/q5/sort</code> devuelve las seis respuestas de golpe, que
+    es la forma más rápida de ver de qué va el asunto:
+  </p>
+
+  <pre><code>curl -s -X POST http://localhost:8080/api/q5/sort \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"values":[5,100,3,17,33,1]}'</span> | jq
+
+<span class="c"># hashSetOrder        [17, 33, 1, 3, 100, 5]   (lo decide el hash)</span>
+<span class="c"># bucketModelOrder    [17, 33, 1, 3, 100, 5]   (el modelo lo predice)</span>
+<span class="c"># treeSetOrder        [1, 3, 5, 17, 33, 100]</span>
+<span class="c"># linkedHashSetOrder  [5, 100, 3, 17, 33, 1]</span>
+<span class="c"># sortedAscending     [1, 3, 5, 17, 33, 100]</span>
+<span class="c"># sortedDescending    [100, 33, 17, 5, 3, 1]</span>
+<span class="c"># hashSetOrderIsSorted false</span></code></pre>
+
+  <h3 id="q05-cubos">Por qué el orden es el que es</h3>
+
+  <p>
+    Un <code class="inline">HashSet</code> no es una lista desordenada: es una <strong>tabla de
+    cubos</strong>. Cada elemento cae en el cubo que le toca por su hash, y al iterar se recorre
+    la tabla de índice 0 al último. De ahí que el orden dependa del <em>hash</em> y no del orden
+    de inserción:
+  </p>
+
+  <pre><code><span class="k">int</span> hash  = h ^ (h &gt;&gt;&gt; 16);        <span class="c">// HashMap.hash(key)</span>
+<span class="k">int</span> index = hash &amp; (capacity - 1);  <span class="c">// el cubo</span></code></pre>
+
+  <p>
+    La consecuencia se ve enseguida: <code class="inline">new HashSet&lt;&gt;(List.of(5, 100))</code>
+    y <code class="inline">new HashSet&lt;&gt;(List.of(100, 5))</code> iteran <strong>igual</strong>
+    (<code class="inline">[100, 5]</code>). Y hay dos sorpresas más que conviene saber de memoria:
+  </p>
+
+  <ul>
+    <li>
+      <strong>Los enteros pequeños sí salen ordenados</strong>, y no porque estén ordenados: con
+      una tabla de 16 casillas el cubo del número <em>es</em> el número
+      (<code class="inline">15 &amp; 15 == 15</code>). Insertados del 15 al 1 salen
+      <code class="inline">[1, 2, 3, …, 15]</code>. Es la trampa clásica: el código depende del
+      orden en las pruebas y se rompe en producción.
+    </li>
+    <li>
+      <strong>El orden ni siquiera es estable cuando el conjunto crece</strong>: al superar el
+      factor de carga la tabla dobla, los cubos se reparten y el mismo conjunto se recorre de otra
+      manera (<code class="inline">16</code> pasa del cubo 0 al 16).
+    </li>
+  </ul>
+
+  <p>
+    Por eso el módulo trae <code class="inline">collections/HashBuckets</code>: un
+    <strong>modelo</strong> de la tabla de cubos (hash disperso, índice, reparto y crecimiento) que
+    <strong>no implementa <code class="inline">Set</code> ni <code class="inline">Map</code></strong>
+    y sirve para predecir el orden real del JDK. El check que cierra la pregunta es
+    <em>«el modelo de cubos predice el orden real de iteración del HashSet»</em>: si el JDK
+    dejara de comportarse como se espera, falla justo ahí.
+  </p>
+
+  <h3 id="q05-golpes">Dos trampas del JDK</h3>
+
+  <ol class="steps">
+    <li>
+      <h3><code>List.of(...).contains(null)</code> lanza <code>NullPointerException</code></h3>
+      <p>
+        Las listas inmutables del JDK no admiten un <code class="inline">null</code> ni siquiera
+        para <em>buscarlo</em>: <code class="inline">contains(null)</code> revienta con un
+        <code class="inline">NullPointerException</code>. Para detectar un
+        <code class="inline">null</code> hay que iterar la lista, no llamar a
+        <code class="inline">contains</code>.
+      </p>
+    </li>
+    <li>
+      <h3><code>new HashSet&lt;&gt;(values)</code> dimensiona la tabla de golpe</h3>
+      <p>
+        El constructor de copia calcula la capacidad a partir del tamaño de la colección
+        (<code class="inline">ceil(n/0.75)</code> redondeado a potencia de dos, y esa fórmula
+        <strong>cambió en el JDK 19</strong>), mientras que
+        <code class="inline">new HashSet&lt;&gt;()</code> empieza con 16 casillas y crece con el
+        umbral. Los dos acaban en la misma tabla, pero el servicio inserta
+        <strong>elemento a elemento</strong> para que la tabla del modelo y la del JDK crezcan en
+        el mismo momento, sin depender de la fórmula del constructor.
+      </p>
+    </li>
+  </ol>
+</section>
+
 <section id="verificar">
   <div class="sec-head">
-    <span class="sec-num">04 — Verificación</span>
+    <span class="sec-num">05 — Verificación</span>
     <h2>Cómo se comprueba</h2>
   </div>
 
@@ -715,8 +907,10 @@ ServletRegistrationBean&lt;MessageDispatcherServlet&gt; messageDispatcherServlet
 <span class="c"># la prueba que verá el entrevistador</span>
 curl -s -X POST http://localhost:8080/api/q1/verify | jq <span class="s">'{total, passed, failed}'</span>
 curl -s -X POST http://localhost:8080/api/q2/verify | jq <span class="s">'{total, passed, failed}'</span>
+curl -s -X POST http://localhost:8080/api/q5/verify | jq <span class="s">'{total, passed, failed}'</span>
 <span class="c"># → { "total": 52, "passed": 52, "failed": 0 }</span>
-<span class="c"># → { "total": 10, "passed": 10, "failed": 0 }</span></code></pre>
+<span class="c"># → { "total": 10, "passed": 10, "failed": 0 }</span>
+<span class="c"># → { "total": 18, "passed": 18, "failed": 0 }</span></code></pre>
 
   <div class="tbl-wrap">
     <table>
@@ -729,6 +923,10 @@ curl -s -X POST http://localhost:8080/api/q2/verify | jq <span class="s">'{total
         <tr><td><code>QuoteStubsTest</code></td><td>Los dos stubs, contra el servidor real, y que devuelven lo mismo</td></tr>
         <tr><td><code>ContextPathIntegrationTest</code></td><td>Que el context-path se aplica de verdad, con Tomcat en un puerto real</td></tr>
         <tr><td><code>MyListControllerTest</code></td><td>El contrato HTTP de la pregunta 1: rutas, códigos de estado y forma del JSON</td></tr>
+        <tr><td><code>HashBucketsTest</code></td><td>El modelo de cubos: hash disperso, índice, orden de iteración y crecimiento de la tabla, más una propiedad con 200 conjuntos pseudoaleatorios</td></tr>
+        <tr><td><code>HashSetSortingServiceTest</code></td><td>Los seis órdenes que devuelve el servicio y las dos reglas de dominio</td></tr>
+        <tr><td><code>HashSetVerificationServiceTest</code></td><td>Que las 18 comprobaciones se superan sobre el JDK que las ejecuta</td></tr>
+        <tr><td><code>HashSetSortingControllerTest</code></td><td>El contrato HTTP de <code>/api/q5/sort</code> y los dos 400 con el <code>ErrorResponse</code> común</td></tr>
       </tbody>
     </table>
   </div>
@@ -746,14 +944,19 @@ curl -s -X POST http://localhost:8080/api/q2/verify | jq <span class="s">'{total
 
 <section id="patron">
   <div class="sec-head">
-    <span class="sec-num">05 — El patrón</span>
+    <span class="sec-num">06 — El patrón</span>
     <h2>Lo que sigue cada pregunta</h2>
   </div>
 
   <ol class="steps">
     <li>
       <h3>Implementación propia</h3>
-      <p>En su propio paquete, sin apoyarse en lo que la pregunta prohíba.</p>
+      <p>
+        En su propio paquete, sin apoyarse en lo que la pregunta prohíba. Cuando la pregunta
+        <strong>no</strong> pide reimplementar nada —el punto 5 es el caso— esa carpeta guarda lo
+        que sí aporta valor: un modelo de la tabla de cubos que explica y predice el orden real
+        de un <code class="inline">HashSet</code>.
+      </p>
     </li>
     <li>
       <h3>Contrato</h3>

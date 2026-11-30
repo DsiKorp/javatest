@@ -45,7 +45,7 @@ nada: compararía dos negocios distintos.
   se implementa contra él. Además, en este entorno `wsdl4j` no está disponible, así que Spring WS
   no puede *generar* el WSDL a partir de las anotaciones (sí puede *servir* uno escrito a mano).
 - El **OpenAPI** está escrito a mano por simetría, y porque `springdoc-openapi` (que lo generaría
-  desde el código) no es compatible con Spring Boot 4.1.2 en esta caché.
+  desde el código) no es compatible con Spring Boot 4.2.0 en esta caché.
 
 Los dos declaran **los mismos campos**: `sku`, `quantity`, `customerId` por un lado;
 `sku`, `quantity`, `unitPrice`, `total` por otro. Esa coincidencia es lo que comprueba la suite.

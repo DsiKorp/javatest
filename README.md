@@ -4,9 +4,9 @@ Banco de pruebas para el listado de preguntas de entrevista senior de Java (EPAM
 examen se resuelve como **un módulo autónomo**: su propia implementación, sus propios tests, su
 propio endpoint de autoverificación y su propia documentación.
 
-- **Java 25** · **Spring Boot 4.1.2** · **Maven**
+- **Java 25** · **Spring Boot 4.2.0** · **Maven**
 
-> **Guía en HTML:** [`docs/guia.html`](docs/guia.html) — el índice completo de los dos módulos,
+> **Guía en HTML:** [`docs/guia.html`](docs/guia.html) — el índice completo de los módulos,
 > con el orden de lectura y las decisiones de diseño.
 > [`docs/q01-anatomia.html`](docs/q01-anatomia.html) — profundización del punto 1.
 
@@ -18,6 +18,7 @@ propio endpoint de autoverificación y su propia documentación.
 |---|---|---|---|---|
 | 01 | ArrayList vs LinkedList | `q01.arraylistvslinkedlist` | `POST /api/q1/verify` | [docs/q01-arraylist-vs-linkedlist.md](docs/q01-arraylist-vs-linkedlist.md) |
 | 02 | REST frente a SOAP (WSDL y OpenAPI) | `q02.restvssoap` | `POST /api/q2/verify` | [docs/q02-rest-vs-soap.md](docs/q02-rest-vs-soap.md) |
+| 05 | Cómo ordenar un HashSet de enteros | `q05.sortinghashset` | `POST /api/q5/verify` | [docs/q05-sorting-a-hashset.md](docs/q05-sorting-a-hashset.md) |
 
 ---
 
@@ -162,7 +163,10 @@ a su servicio `ContractVerificationService` y no `VerificationService`.
 ## El patrón que sigue cada pregunta
 
 1. **Implementación propia** en `collections/`, sin apoyarse en las colecciones de `java.util` (o
-   en el mecanismo que la pregunta prohiba).
+   en el mecanismo que la pregunta prohiba). Cuando la pregunta **no** pide reimplementar nada —el
+   punto 5 es el caso: pregunta por el comportamiento de las colecciones del JDK—, esa carpeta
+   guarda lo que sí aporta valor: en el punto 5, un modelo de la tabla de cubos que explica y
+   predice el orden real de un `HashSet`.
 2. **Suite de verificación** en `verification/`: una batería de comprobaciones del contrato, que
    se ejecuta contra la implementación y devuelve un informe JSON con el detalle de cada caso.
 3. **Endpoint HTTP** para que quien evalúa pueda comprobar el comportamiento sin leer el código.
