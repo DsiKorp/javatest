@@ -1,5 +1,6 @@
 package com.dsikorp.epam.javatest.q05.sortinghashset.web;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,6 +32,7 @@ import com.dsikorp.epam.javatest.q05.sortinghashset.service.HashSetSortingServic
  */
 @RestController
 @RequestMapping("/q5/sort")
+@Slf4j
 public class HashSetSortingController {
 
 	private final HashSetSortingService sortingService;
@@ -52,6 +54,7 @@ public class HashSetSortingController {
 	 */
 	@PostMapping
 	public ResponseEntity<SortResponse> sort(@RequestBody SortRequest request) {
+		log.info("sort req: {}", request);
 		return ResponseEntity.ok(sortingService.sort(request.values()));
 	}
 }

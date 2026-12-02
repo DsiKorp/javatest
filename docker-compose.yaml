@@ -1,0 +1,7 @@
+services:
+  javatest:
+    image: ${JAVATEST_IMAGE}
+    container_name: javatest-app
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

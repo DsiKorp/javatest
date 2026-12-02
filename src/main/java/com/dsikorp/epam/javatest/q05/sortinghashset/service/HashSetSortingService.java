@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import com.dsikorp.epam.javatest.q05.sortinghashset.collections.HashBuckets;
@@ -37,6 +38,7 @@ import com.dsikorp.epam.javatest.q05.sortinghashset.exception.InvalidValuesExcep
  * }</pre>
  */
 @Service
+@Slf4j
 public class HashSetSortingService {
 
 	/**
@@ -67,25 +69,32 @@ public class HashSetSortingService {
 					"the list of values contains a null: a HashSet accepts it, but a TreeSet does not");
 		}
 
-		Set<Integer> hashSet = new HashSet<>();
-		for (Integer value : values) {
-			hashSet.add(value);
-		}
+        Set<Integer> hashSet = new HashSet<>(values);
 
 		HashBuckets model = new HashBuckets();
+		log.info("model before: {}", model.toString());
 		for (Integer value : values) {
 			model.add(value);
 		}
+		log.info("model after: {}", model.toString());
 
 		List<Integer> hashSetOrder = new ArrayList<>(hashSet);
+		log.info("hashSetOrder: {}", hashSetOrder.toString());
+
 		List<Integer> treeSetOrder = new ArrayList<>(new TreeSet<>(hashSet));
+		log.info("treeSetOrder: {}", treeSetOrder.toString());
 		List<Integer> linkedHashSetOrder = new ArrayList<>(new LinkedHashSet<>(values));
+		log.info("linkedHashSetOrder: {}", linkedHashSetOrder.toString());
 
 		List<Integer> ascending = new ArrayList<>(hashSet);
+		log.info("ascending before: {}", ascending.toString());
 		ascending.sort(Comparator.naturalOrder());
+		log.info("ascending after: {}", ascending.toString());
 
 		List<Integer> descending = new ArrayList<>(hashSet);
+		log.info("descending before: {}", descending.toString());
 		descending.sort(Comparator.reverseOrder());
+		log.info("descending after: {}", descending.toString());
 
 		return new SortResponse(hashSetOrder, model.iterationOrder(), treeSetOrder, linkedHashSetOrder,
 				ascending, descending, hashSetOrder.equals(ascending));

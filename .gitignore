@@ -32,6 +32,12 @@ build/
 ### VS Code ###
 .vscode/
 
+### Ficheros temporales del sistema ###
+# Lock files de Office: los crea Word/Excel al abrir un documento (~$nombre.docx)
+~$*
+# Finder de macOS
+.DS_Store
+
 ### Fichero local de configuración ###
 # Puede contener secretos o ajustes de la máquina: nunca debe versionarse.
 .env

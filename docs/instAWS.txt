@@ -1,0 +1,81 @@
+https://gist.github.com/gchaldu/c86b5fa95dec16c34a9c8ab279901135
+https://gist.github.com/gchaldu/85ac057979ab8a847dfc58b741de1baf
+
+docker ps
+Mac Apple Silicon
+docker build --platform linux/amd64 -t javatest:aws .
+docker images | head
+
+docker run -d \
+  --name javatest \
+  -p 8080:8080 \
+  javatest:aws
+
+docker logs -f javatest
+
+
+docker stop javatest && docker rm javatest
+docker rm javatest-zombie
+
+brew install awsclibrew install awscli
+aws --version
+
+uri ECR:
+626159997716.dkr.ecr.us-east-1.amazonaws.com/javatest
+
+IAM
+Access key
+
+aws configure
+aws sts get-caller-identity
+
+# Autenticar docker contra ecr:
+aws ecr get-login-password --region us-east-1 | \
+  docker login \
+    --username AWS \
+    --password-stdin 626159997716.dkr.ecr.us-east-1.amazonaws.com
+
+docker tag javatest:aws \
+  626159997716.dkr.ecr.us-east-1.amazonaws.com/javatest:latest
+
+docker push \
+  626159997716.dkr.ecr.us-east-1.amazonaws.com/javatest:latest
+
+# Creear EC2 VM
+
+Public IP:
+23.23.39.67
+
+Comandos fuera de EC2:
+https://gist.github.com/gchaldu/d458869c4fcc216b9701524e5734c353
+
+
+###########################################################################
+Comandos dentro de Ec2:
+https://gist.github.com/gchaldu/69547e065939d7a2c11c9df5521d32c6
+
+ssh -i ~/.ssh/javatest-key.pem ec2-user@23.23.39.67
+
+dentro de la vm:
+aws sts get-caller-identity
+
+
+aws ecr get-login-password --region us-east-1 | \
+  docker login \
+    --username AWS \
+    --password-stdin 626159997716.dkr.ecr.us-east-1.amazonaws.com
+
+docker pull 626159997716.dkr.ecr.us-east-1.amazonaws.com/javatest:latest
+
+Docker compose remoto:
+https://gist.github.com/gchaldu/92bba0b978d80de1e05bed162ed9caf4
+
+
+
+scp -i ~/.ssh/javatest-key.pem ./docker-compose.yaml ec2-user@23.23.39.67:/home/ec2-user/
+
+
+# Imagen de MedAssistant en ECR
+JAVATEST_IMAGE=626159997716.dkr.ecr.us-east-1.amazonaws.com/javatest:latest
+
+docker compose logs -f javatest
